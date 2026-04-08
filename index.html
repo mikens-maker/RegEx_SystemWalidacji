@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>System Inteligentnej Walidacji</title>
+</head>
+<body>
+
+<h2>Formularz rejestracyjny</h2>
+
+<form id="form">
+    Hasło: <br>
+    <input type="text" id="password"><br><br>
+
+    Telefon: <br>
+    <input type="text" id="phone"><br><br>
+
+    Tekst do cenzury: <br>
+    <input type="text" id="text"><br><br>
+
+    Log: <br>
+    <input type="text" id="log" value="ERROR [2023-10-12]: Próba logowania nieudana"><br><br>
+
+    <button type="button" onclick="validate()">Sprawdź</button>
+</form>
+
+<h3>Wynik:</h3>
+<p id="result"></p>
+
+<script>
+function validate() {
+
+    let password = document.getElementById("password").value;
+    let phone = document.getElementById("phone").value;
+    let text = document.getElementById("text").value;
+    let log = document.getElementById("log").value;
+
+    let output = "";
+
+    let passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+
+    if (passwordRegex.test(password)) {
+        output += "Hasło poprawne<br>";
+    } else {
+        output += "Hasło niepoprawne<br>";
+    }
+
+    let phoneRegex = /^(\+48\s)?(\d{3}[-\s]?){2}\d{3}$/;
+
+    if (phoneRegex.test(phone)) {
+        output += "Telefon poprawny<br>";
+    } else {
+        output += "Telefon niepoprawny<br>";
+    }
+
+    let censored = text.replace(/regex/gi, "[ZAKRYTO]");
+    output += "Tekst po cenzurze: " + censored + "<br>";
+
+    let logRegex = /^(\w+)\s\[(.*?)\]/;
+    let match = log.match(logRegex);
+
+    if (match) {
+        let errorType = match[1];
+        let date = match[2];
+
+        output += "Typ błędu: " + errorType + "<br>";
+        output += "Data: " + date + "<br>";
+    } else {
+        output += "Nie udało się sparsować logu<br>";
+    }
+
+    document.getElementById("result").innerHTML = output;
+}
+</script>
+
+</body>
+</html>
